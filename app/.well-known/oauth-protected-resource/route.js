@@ -10,7 +10,8 @@ export function GET() {
     return Response.json({
       resource,
       authorization_servers: [issuer],
-      scopes_supported: ['bank:read'],
+      scopes_supported: process.env.BANK_PAYMENT_PILOT === 'true'
+        ? ['bank:read', 'bank:payments'] : ['bank:read'],
       bearer_methods_supported: ['header'],
     }, { headers })
   } catch {
