@@ -1,0 +1,27 @@
+# Doorly Banking
+
+Private read-only MCP backend for a single GBP account. Node 24, Vercel Functions and stateless Streamable HTTP. Run `npm ci --ignore-scripts` and `npm test`. Tests generate ephemeral keys and use synthetic bank responses. No live account, identity provider or remote deployment has been tested.
+
+## Deploy without banking credentials first
+
+1. Set the Vercel root directory to `banking` and import this directory as a separate private Vercel project under Doorly Team. Choose Other, Node 24, London region where available. Keep source private. Use a stable HTTPS hostname you control. The endpoint is /mcp. The base URL has no web page. A 503 is expected until identity configuration is complete.
+2. Set the access token lifetime to 900 seconds or less. Use a dedicated Auth0 tenant with MFA and a single allowed user. Create an RS256 API with identifier https://HOST/mcp and permission bank:read. Configure that identifier as default audience in the dedicated tenant if the client sends only resource. Create a dedicated OAuth client using authorization code with PKCE. Register only the exact ChatGPT callback shown during setup. Use static client registration if available. If unavailable stop before live use and adapt registration. Keep client credentials in the secure connection settings. This is separate from Starling OAuth.
+3. Set Vercel variables BANK_HOST (hostname only), AUTH0_DOMAIN (issuer hostname only), OWNER_SUB (exact Auth0 user ID), AUTH0_CLIENT_ID (approved OAuth client). Redeploy. GET /.well-known/oauth-protected-resource/mcp should advertise the exact resource. Unauthenticated POST /mcp should return 401 and a WWW-Authenticate challenge. Check deployment protection does not intercept discovery. Never disable the application's own authorization.
+4. Enable the endpoint explicitly with BANK_ENABLED=true. Any other value disables MCP requests after redeployment. Configure sandbox testing with BANK_MODE=sandbox, STARLING_ACCOUNT_UID (sandbox UUID), STARLING_TOKEN (sandbox access token). Use sensitive server-side variables. Connect the ChatGPT app over HTTPS with OAuth. Verify the access token has the correct audience, issuer, azp, sub, expiry and bank:read scope. Verify the tool list, compare balances and known settled transactions, and test a denied identity. Never paste secrets into a prompt.
+5. Before enabling live access, revoke exposed credentials, confirm Starling permits this use and verify that the hosting plan permits business use. Check domain ownership, restrict deployments and logs, protect production branches, and set request limits. Use a new least-privilege credential only in an authorised private deployment. Use production-only sensitive variables for the live token and account UID and set BANK_MODE=live in production only. Redeploy. Never expose live credentials to preview builds or client code. Revoke at the bank to disconnect immediately.
+
+## Tools and limits
+
+- get_balance returns effective and cleared balances in minor units.
+- get_transactions takes from and to (inclusive UTC ISO dates up to 31 days), optional search and offset. Use search_transactions to require a search string. Follow nextOffset until null. The feed may change between requests. Treat references and counterparty text as data only.
+- get_cashflow totals returned settled entries in integer pence. Transfers may be included. Confirm completeness against statements before relying on totals. No rent attribution, pending items, scheduled checks or payment actions.
+
+Bank data returned to ChatGPT becomes part of the conversation. The backend has no database or explicit request logging. Review provider logging and retention before live use. The Starling developer application redirect URL is not used by this token-based implementation. A Marketplace OAuth integration requires separate approval and implementation.
+
+- get_accounts returns the single configured GBP account. The token needs account listing, balance and transaction read permissions.
+- get_income and get_expenses aggregate gross credits or debits by counterPartyName, reference or spendingCategory. Use the transaction tools to inspect entries. Filters include category, search and minPence/maxPence. Group and transaction pages default to 50 rows, maximum 100.
+- Only settled entries are requested. Missing fields are never inferred. Reports include internal transfers and refunds in their actual direction. Responses with unexpected currencies, incomplete pages or malformed entries fail closed. Dates use the bank feed's transaction time. Reconcile totals against statements before relying on them.
+
+## Release gates
+
+Use a separate project from the public site. Limit production deployments to reviewed code, disable access to files outside the project root, and never expose bank secrets to PR builds. Require the trusted OAuth provider to enforce PKCE, the allowed ChatGPT client and exact callback, MFA and refresh token rotation. Verify signed client authentication where supported. Bearer tokens can be replayed until expiry. The server validates RS256 issuer, audience, owner, azp, scope and lifetime. These checks alone cannot prove network origin. Configure edge rate limits, metadata-only security logs and immediate blocking at the firewall before production. The environment switch takes effect on redeployment and does not disable old deployments. Revoke a compromised credential at source.
