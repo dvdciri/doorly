@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navigation from '../components/Navigation'
 import Footer from '../components/Footer'
-import { LogOut, ArrowRight, Users, ClipboardCheck, CircleAlert } from 'lucide-react'
+import { LogOut, ArrowRight, Users, ClipboardCheck, CircleAlert, MessageCircle } from 'lucide-react'
 import { BackofficeToolbar } from './BackofficeToolbar'
 
 interface Tool {
@@ -44,6 +44,14 @@ export default function BackofficeDashboard() {
       description: 'See which properties are in arrears, and by how much, as of a chosen month',
       icon: <CircleAlert className="w-8 h-8" />,
       href: '/backoffice/arrears',
+      status: 'active',
+    },
+    {
+      id: 'whatsapp',
+      title: 'WhatsApp',
+      description: 'Pair your phone and view your WhatsApp groups',
+      icon: <MessageCircle className="w-8 h-8" />,
+      href: '/api/backoffice/whatsapp',
       status: 'active',
     },
   ]
@@ -94,41 +102,44 @@ export default function BackofficeDashboard() {
 
       <section className="px-4 sm:px-6 lg:px-8 pt-4 pb-12 md:pb-20">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tools.map((tool) => (
-              <Link
-                key={tool.id}
-                href={tool.href}
-                className={`group relative bg-navy-900/50 border rounded-2xl p-6 shadow-xl transition-all duration-300 ${
-                  tool.status === 'active'
-                    ? 'border-accent-red/30 hover:border-accent-red/60 hover:shadow-2xl hover:scale-105 cursor-pointer'
-                    : 'border-gray-700/50 opacity-60 cursor-not-allowed'
-                }`}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 bg-accent-red/10 rounded-lg text-accent-red">
-                    {tool.icon}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {tools.map((tool) => {
+              const CardLink = tool.href.startsWith('/api/') ? 'a' : Link
+              return (
+                <CardLink
+                  key={tool.id}
+                  href={tool.href}
+                  className={`group relative bg-navy-900/50 border rounded-2xl p-6 shadow-xl transition-all duration-300 ${
+                    tool.status === 'active'
+                      ? 'border-accent-red/30 hover:border-accent-red/60 hover:shadow-2xl hover:scale-105 cursor-pointer'
+                      : 'border-gray-700/50 opacity-60 cursor-not-allowed'
+                  }`}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="p-3 bg-accent-red/10 rounded-lg text-accent-red">
+                      {tool.icon}
+                    </div>
+                    {tool.status === 'active' && (
+                      <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-accent-red transition-colors" />
+                    )}
                   </div>
-                  {tool.status === 'active' && (
-                    <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-accent-red transition-colors" />
-                  )}
-                </div>
-                
-                <h3 className="text-xl font-bold text-gray-50 mb-2 group-hover:text-accent-red transition-colors">
-                  {tool.title}
-                </h3>
-                
-                <p className="text-gray-300 text-sm mb-4">
-                  {tool.description}
-                </p>
+                  
+                  <h3 className="text-xl font-bold text-gray-50 mb-2 group-hover:text-accent-red transition-colors">
+                    {tool.title}
+                  </h3>
+                  
+                  <p className="text-gray-300 text-sm mb-4">
+                    {tool.description}
+                  </p>
 
-                {tool.status === 'coming-soon' && (
-                  <span className="inline-block px-3 py-1 text-xs font-semibold text-gray-400 bg-gray-800 rounded-full">
-                    Coming Soon
-                  </span>
-                )}
-              </Link>
-            ))}
+                  {tool.status === 'coming-soon' && (
+                    <span className="inline-block px-3 py-1 text-xs font-semibold text-gray-400 bg-gray-800 rounded-full">
+                      Coming Soon
+                    </span>
+                  )}
+                </CardLink>
+              )
+            })}
           </div>
         </div>
       </section>

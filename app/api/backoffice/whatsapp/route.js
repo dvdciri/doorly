@@ -6,7 +6,7 @@ import { page } from '../../../../lib/whatsapp/page.mjs'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 90
-const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer',
+const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'same-origin',
   'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY' }
 const deny = () => new Response(null, { status: 403, headers })
 
