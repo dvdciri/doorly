@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: { serverComponentsExternalPackages: ['baileys', 'pg'] },
   async redirects() {
     return [
       {
@@ -28,3 +29,4 @@ const nextConfig = {
 }
 
 module.exports = nextConfig
+
